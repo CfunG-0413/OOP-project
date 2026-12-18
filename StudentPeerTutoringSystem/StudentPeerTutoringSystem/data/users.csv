@@ -1,0 +1,3 @@
+id,role,fullName,username,email,salt,hash,active,program,yearOfStudy,staffTitle,teachSubjects,learnSubjects,mentorSubjects,createdAt
+U-0001,STUDENT,Minase,Eva-3,minase.k.tilahun@gmail.com,oAV9L9laReoR4HALOY/guQ==,Q+kwgJqi6f0fvvA1pXEhKGFt0vSfZ1j4hPPt+gVL9Tw=,true,Bsc,1,,,,,2026-11-29
+U-0002,PEER_MENTOR,Kalkidan,Kal-1,Kal234@gmail.com,WmLWzaKXXgOmP0wMYny4rQ==,GDKg+hxE43J99PcMiiNX153Nkv7ACst3K+/ca8UWNOA=,true,,,,,,,2026-11-29
