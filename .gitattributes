@@ -1,0 +1,7 @@
+# Keep the wrapper scripts runnable: a CRLF mvnw fails with "bad interpreter" on Git Bash.
+* text=auto eol=lf
+mvnw text eol=lf
+*.sh text eol=lf
+mvnw.cmd text eol=crlf
+*.jar binary
+*.ttf binary

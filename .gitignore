@@ -1,0 +1,25 @@
+# Build output
+target/
+out/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Runtime data: generated at run time, never committed
+data/*.csv
+data/*.bak
+data/*.tmp
+data/seed/*.csv
+
+# Local logs and scratch
+*.log
+
+# Documentation: written and kept on disk, deliberately not part of the repo
+docs/
+
+# OS noise
+.DS_Store
+Thumbs.db
