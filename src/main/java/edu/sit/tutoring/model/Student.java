@@ -8,7 +8,7 @@ import java.util.Set;
 
 import edu.sit.tutoring.model.enums.UserRole;
 
-/** Student account with subjects they can teach and subjects they need help with. */
+// Student account with subjects they can teach and subjects they need help with. 
 public final class Student extends User {
 
     private final String program;
