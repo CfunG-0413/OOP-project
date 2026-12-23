@@ -11,7 +11,7 @@ import java.util.Set;
 
 import edu.sit.tutoring.model.enums.UserRole;
 
-/** Peer mentor account with mentor subjects and weekly availability windows. */
+// Peer mentor account with mentor subjects and weekly availability windows. 
 public final class PeerMentor extends User {
 
     private final Set<String> mentorSubjects = new LinkedHashSet<>();
