@@ -12,8 +12,7 @@ Java 25 · JavaFX (FXML + CSS) · Maven · CSV persistence.
 - Study space reservations with double-booking checks
 - Study space management and bulk weekday slot creation
 - Role dashboards for student, peer mentor and administrator
-- Switch account button on every screen
-- CSV-based persistence with atomic writes
+- CSV-based persistence.
 - Reusable JavaFX components and a shared stylesheet
 
 ## Requirements
