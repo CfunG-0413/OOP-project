@@ -80,7 +80,7 @@ public final class Reservation {
         this.status = ReservationStatus.CANCELLED;
     }
 
-    /** True when this booking and another window are on the same date and share time. */
+    // True when this booking and another window are on the same date and share time. 
     public boolean clashesWith(LocalDate otherDate, LocalTime otherStart, LocalTime otherEnd) {
         Objects.requireNonNull(otherDate, "otherDate");
         Objects.requireNonNull(otherStart, "otherStart");
