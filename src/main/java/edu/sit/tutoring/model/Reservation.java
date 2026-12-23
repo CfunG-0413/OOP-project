@@ -6,7 +6,7 @@ import java.util.Objects;
 
 import edu.sit.tutoring.model.enums.ReservationStatus;
 
-/** One booking of a study space for a date and time. */
+// One booking of a study space for a date and time. 
 public final class Reservation {
 
     private final String id;
