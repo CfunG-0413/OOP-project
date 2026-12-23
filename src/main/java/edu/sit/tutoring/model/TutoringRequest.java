@@ -5,7 +5,7 @@ import java.util.Objects;
 
 import edu.sit.tutoring.model.enums.RequestStatus;
 
-/** A request from one user to another for study help. */
+ // A request from one user to another for study help. 
 public final class TutoringRequest {
 
     private final String id;
