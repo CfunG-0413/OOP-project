@@ -21,7 +21,7 @@
         <TextField fx:id="fullNameField" promptText="Enter Your Full Name Please"/>
 
         <Label styleClass="field-label" text="Email"/>
-        <TextField fx:id="emailField" promptText="name123@gmail.com/>
+        <TextField fx:id="emailField" promptText="name123@gmail.com"/>
 
         <Label styleClass="field-label" text="Username"/>
         <TextField fx:id="usernameField" promptText="e.g. s1234567"/>

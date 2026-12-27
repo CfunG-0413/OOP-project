@@ -12,7 +12,8 @@ Java 25 · JavaFX (FXML + CSS) · Maven · CSV persistence.
 - Study space reservations with double-booking checks
 - Study space management and bulk weekday slot creation
 - Role dashboards for student, peer mentor and administrator
-- CSV-based persistence.
+- Switch account button on every screen
+- CSV-based persistence with atomic writes
 - Reusable JavaFX components and a shared stylesheet
 
 ## Requirements
@@ -62,8 +63,8 @@ When the data folder is empty, the app adds demo accounts. Password: `Password12
 | Role | Username |
 | --- | --- |
 | Administrator | `chen` |
-| Peer mentor | `kal` |
-| Student | `Eva`, `Eva-3` |
+| Peer mentor | `bilal` |
+| Student | `amina`, `zara` |
 
 The app also adds the administrator `chen` when the data has no administrator account.
 
