@@ -1,6 +1,6 @@
 # Student Peer Tutoring and Study Collaboration System
 
-Desktop application for SIT, Group 6, Section B.  
+Desktop application for SIT, Group 5, Section B.  
 Java 25 · JavaFX (FXML + CSS) · Maven · CSV persistence.
 
 ## Features
