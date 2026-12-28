@@ -1,11 +1,10 @@
 # Student Peer Tutoring and Study Collaboration System
 
 Desktop application for SIT, Group 5, Section B.  
-Java 25 · JavaFX (FXML + CSS) · Maven · CSV persistence.
 
 ## Features
 
-- User registration and login with PBKDF2 password hashing
+- User registration and login.
 - Student and peer mentor profiles with subject selection
 - Availability slots with overlap checks
 - Tutoring requests: find a match, send, accept, reject or cancel
@@ -19,7 +18,6 @@ Java 25 · JavaFX (FXML + CSS) · Maven · CSV persistence.
 ## Requirements
 
 - JDK 25
-- No global Maven install is required; the wrapper is committed
 
 ## Build and run
 
@@ -70,4 +68,4 @@ The app also adds the administrator `chen` when the data has no administrator ac
 
 ## Data storage
 
-Runtime CSV files are created in `data/` on first run. They are excluded from version control.
+Runtime CSV files are created in `data/` on first run. 
