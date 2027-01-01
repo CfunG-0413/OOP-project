@@ -6,16 +6,12 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 
 import edu.sit.tutoring.model.Administrator;
 import edu.sit.tutoring.model.AvailabilitySlot;
 import edu.sit.tutoring.model.PeerMentor;
 import edu.sit.tutoring.model.Student;
 import edu.sit.tutoring.model.StudySpace;
-import edu.sit.tutoring.model.SpaceFeatures;
-import edu.sit.tutoring.model.SpaceFeatures.Amenity;
-import edu.sit.tutoring.model.SpaceFeatures.NoiseLevel;
 import edu.sit.tutoring.model.Subject;
 import edu.sit.tutoring.model.User;
 import edu.sit.tutoring.model.enums.SpaceType;
@@ -54,13 +50,11 @@ public final class SeedData {
                 SpaceType.HUDDLE_SPACE, true,
                 spaceSlots("SP-001", 11, DayOfWeek.MONDAY, DayOfWeek.TUESDAY,
                         DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY),
-                new SpaceFeatures(Set.of(Amenity.WHITEBOARD, Amenity.POWER_OUTLETS), NoiseLevel.QUIET,
-                        "Demo: bring your own markers")));
+                "Whiteboard, markers, 4 power outlets"));
         data.addSpace(new StudySpace("SP-002", "Lab 1", "Block B, level 1", 12,
                 SpaceType.CLASSROOM, true,
                 spaceSlots("SP-002", 16, DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY),
-                new SpaceFeatures(Set.of(Amenity.PROJECTOR, Amenity.WIFI, Amenity.POWER_OUTLETS),
-                        NoiseLevel.MODERATE, "Demo: projector available")));
+                "Projector, whiteboard, 12 computers"));
     }
 
     /** Adds the demo administrator when the data has no administrator. */

@@ -4,13 +4,9 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.EnumSet;
 
 import edu.sit.tutoring.model.Reservation;
 import edu.sit.tutoring.model.StudySpace;
-import edu.sit.tutoring.model.SpaceFeatures;
-import edu.sit.tutoring.model.SpaceFeatures.Amenity;
-import edu.sit.tutoring.model.SpaceFeatures.NoiseLevel;
 import edu.sit.tutoring.model.TutoringRequest;
 import edu.sit.tutoring.model.User;
 import edu.sit.tutoring.model.enums.RequestStatus;
@@ -27,7 +23,6 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -56,15 +51,7 @@ public final class ReservationController {
     @FXML private TableColumn<StudySpace, String> spaceLocationColumn;
     @FXML private TableColumn<StudySpace, Number> spaceSeatsColumn;
     @FXML private TableColumn<StudySpace, String> spaceTypeColumn;
-    @FXML private TableColumn<StudySpace, String> amenitiesColumn;
-    @FXML private TableColumn<StudySpace, String> noiseColumn;
-    @FXML private TableColumn<StudySpace, String> conditionColumn;
-    @FXML private CheckBox whiteboardBox;
-    @FXML private CheckBox projectorBox;
-    @FXML private CheckBox outletsBox;
-    @FXML private CheckBox wifiBox;
-    @FXML private ComboBox<String> noiseBox;
-    @FXML private Label selectedSpaceDetails;
+    @FXML private TableColumn<StudySpace, String> spaceMaterialsColumn;
     @FXML private ComboBox<RequestOption> requestBox;
     @FXML private Button bookButton;
 
@@ -138,15 +125,6 @@ public final class ReservationController {
         startField.setText("09:00");
         endField.setText("10:00");
 
-        noiseBox.getItems().setAll("Any noise level", "Quiet", "Moderate", "Lively");
-        noiseBox.getSelectionModel().selectFirst();
-        spacesTable.getSelectionModel().selectedItemProperty().addListener(
-                (observable, previous, selected) -> showSpaceDetails(selected));
-        // Search again after changing any filter, so an old selection cannot be booked by accident.
-        for (CheckBox box : List.of(whiteboardBox, projectorBox, outletsBox, wifiBox)) {
-            box.selectedProperty().addListener((observable, previous, selected) -> spacesTable.getItems().clear());
-        }
-        noiseBox.valueProperty().addListener((observable, previous, selected) -> spacesTable.getItems().clear());
         bindSpaceColumns();
         bindBookingColumns();
 
@@ -170,17 +148,16 @@ public final class ReservationController {
             LocalTime end = InputValidator.requireTime(endField.getText());
 
             List<StudySpace> free = spaces.findAvailable(date, start, end,
-                    StudySpaceService.MIN_CAPACITY, requiredAmenities(), requiredNoise());
+                    StudySpaceService.MIN_CAPACITY);
             spacesTable.getItems().setAll(free);
 
             if (free.isEmpty()) {
-                notification.showError("No available space matches that time and filters. Try fewer filters or another time.");
+                notification.showError("No space is free for that window. Try another time or date.");
             } else {
                 notification.showSuccess(free.size()
                         + (free.size() == 1 ? " space is free." : " spaces are free."));
             }
         } catch (RuntimeException refused) {
-            spacesTable.getItems().clear();
             notification.showError(refused.getMessage());
         }
     }
@@ -222,54 +199,16 @@ public final class ReservationController {
                 () -> refreshBookings(me), "Booking cancelled.");
     }
 
-    private EnumSet<Amenity> requiredAmenities() {
-        EnumSet<Amenity> required = EnumSet.noneOf(Amenity.class);
-        if (whiteboardBox.isSelected()) required.add(Amenity.WHITEBOARD);
-        if (projectorBox.isSelected()) required.add(Amenity.PROJECTOR);
-        if (outletsBox.isSelected()) required.add(Amenity.POWER_OUTLETS);
-        if (wifiBox.isSelected()) required.add(Amenity.WIFI);
-        return required;
-    }
-
-    private NoiseLevel requiredNoise() {
-        return switch (noiseBox.getSelectionModel().getSelectedIndex()) {
-            case 1 -> NoiseLevel.QUIET;
-            case 2 -> NoiseLevel.MODERATE;
-            case 3 -> NoiseLevel.LIVELY;
-            default -> null;
-        };
-    }
-
-    @FXML
-    private void onClearFilters() {
-        whiteboardBox.setSelected(false);
-        projectorBox.setSelected(false);
-        outletsBox.setSelected(false);
-        wifiBox.setSelected(false);
-        noiseBox.getSelectionModel().selectFirst();
-        onSearch();
-    }
-
-    private void showSpaceDetails(StudySpace space) {
-        if (space == null) {
-            selectedSpaceDetails.setText("Select a space to see full details.");
-            return;
-        }
-        SpaceFeatures features = space.getFeatures();
-        selectedSpaceDetails.setText(features.amenitiesText() + " | Noise: " + features.noiseLevel()
-                + " | Condition: " + features.conditionText());
-    }
-
     private void bindSpaceColumns() {
-        amenitiesColumn.setCellValueFactory(cell -> text(cell.getValue().getFeatures().amenitiesText()));
-        noiseColumn.setCellValueFactory(cell -> text(cell.getValue().getFeatures().noiseLevel().toString()));
-        conditionColumn.setCellValueFactory(cell -> text(cell.getValue().getFeatures().conditionText()));
         spaceNameColumn.setCellValueFactory(cell -> text(cell.getValue().getName()));
         spaceLocationColumn.setCellValueFactory(cell -> text(cell.getValue().getLocation()));
         spaceSeatsColumn.setCellValueFactory(
                 cell -> new SimpleIntegerProperty(cell.getValue().getCapacity()));
         spaceTypeColumn.setCellValueFactory(cell -> text(
                 cell.getValue().getType() == SpaceType.CLASSROOM ? "Classroom" : "Huddle space"));
+        spaceMaterialsColumn.setCellValueFactory(cell -> text(
+                cell.getValue().getMaterials().isBlank()
+                        ? "Not listed" : cell.getValue().getMaterials()));
     }
 
     private void bindBookingColumns() {

@@ -6,7 +6,7 @@ import java.util.Objects;
 
 import edu.sit.tutoring.model.enums.ReservationStatus;
 
-// One booking of a study space for a date and time. 
+/** One booking of a study space for a date and time. */
 public final class Reservation {
 
     private final String id;
@@ -80,7 +80,7 @@ public final class Reservation {
         this.status = ReservationStatus.CANCELLED;
     }
 
-    // True when this booking and another window are on the same date and share time. 
+    /** True when this booking and another window are on the same date and share time. */
     public boolean clashesWith(LocalDate otherDate, LocalTime otherStart, LocalTime otherEnd) {
         Objects.requireNonNull(otherDate, "otherDate");
         Objects.requireNonNull(otherStart, "otherStart");

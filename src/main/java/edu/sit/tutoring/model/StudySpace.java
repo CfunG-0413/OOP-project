@@ -18,24 +18,24 @@ public final class StudySpace {
     private int capacity;
     private SpaceType type;
     private boolean active;
-    private SpaceFeatures features;
+    private String materials;
     private final List<AvailabilitySlot> slots = new ArrayList<>();
 
     public StudySpace(String id, String name, String location, int capacity,
                       SpaceType type, boolean active, List<AvailabilitySlot> slots) {
-        this(id, name, location, capacity, type, active, slots, SpaceFeatures.UNSPECIFIED);
+        this(id, name, location, capacity, type, active, slots, "");
     }
 
     public StudySpace(String id, String name, String location, int capacity,
                       SpaceType type, boolean active, List<AvailabilitySlot> slots,
-                      SpaceFeatures features) {
+                      String materials) {
         this.id = ModelChecks.requireText(id, "id");
         this.name = ModelChecks.requireText(name, "name");
         this.location = ModelChecks.requireText(location, "location");
         this.capacity = ModelChecks.requirePositive(capacity, "capacity");
         this.type = Objects.requireNonNull(type, "type");
         this.active = active;
-        this.features = Objects.requireNonNull(features, "features");
+        this.materials = materials == null ? "" : materials.trim();
         if (slots != null) {
             for (AvailabilitySlot slot : slots) {
                 this.slots.add(Objects.requireNonNull(slot, "slots entry"));
@@ -67,17 +67,22 @@ public final class StudySpace {
         return active;
     }
 
-    public SpaceFeatures getFeatures() { return features; }
-
-    public void setFeatures(SpaceFeatures features) {
-        this.features = Objects.requireNonNull(features, "features");
+    /** What study or learning materials are kept in this space. */
+    public String getMaterials() {
+        return materials;
     }
 
     public void updateDetails(String newName, String newLocation, int newCapacity, SpaceType newType) {
+        updateDetails(newName, newLocation, newCapacity, newType, materials);
+    }
+
+    public void updateDetails(String newName, String newLocation, int newCapacity,
+                              SpaceType newType, String newMaterials) {
         this.name = ModelChecks.requireText(newName, "name");
         this.location = ModelChecks.requireText(newLocation, "location");
         this.capacity = ModelChecks.requirePositive(newCapacity, "capacity");
         this.type = Objects.requireNonNull(newType, "type");
+        this.materials = newMaterials == null ? "" : newMaterials.trim();
     }
 
     public void setActive(boolean active) {
@@ -111,6 +116,7 @@ public final class StudySpace {
 
     @Override
     public String toString() {
-        return id + " " + name + " (" + location + ", " + capacity + " seats, " + type + ")";
+        return id + " " + name + " (" + location + ", " + capacity + " seats, " + type
+                + (materials.isBlank() ? "" : ", " + materials) + ")";
     }
 }

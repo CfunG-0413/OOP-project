@@ -1,5 +1,6 @@
 package edu.sit.tutoring.model;
 
+/** Small checks shared by the model classes. */
 final class ModelChecks {
 
     private ModelChecks() {

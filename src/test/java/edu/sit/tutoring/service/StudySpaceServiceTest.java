@@ -11,8 +11,6 @@ import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.List;
-import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,9 +21,6 @@ import edu.sit.tutoring.data.DataPaths;
 import edu.sit.tutoring.model.AvailabilitySlot;
 import edu.sit.tutoring.model.Reservation;
 import edu.sit.tutoring.model.StudySpace;
-import edu.sit.tutoring.model.SpaceFeatures;
-import edu.sit.tutoring.model.SpaceFeatures.Amenity;
-import edu.sit.tutoring.model.SpaceFeatures.NoiseLevel;
 import edu.sit.tutoring.model.enums.ReservationStatus;
 import edu.sit.tutoring.model.enums.SpaceType;
 import org.junit.jupiter.api.function.Executable;
@@ -233,59 +228,6 @@ class StudySpaceServiceTest {
 
         assertTrue(spaces.removeSlot(space, window));
         assertFalse(spaces.removeSlot(space, window));
-    }
-
-    @Test
-    void facilitiesPersistAndAreCombinedWithExistingBookingRules() {
-        SpaceFeatures quiet = new SpaceFeatures(Set.of(Amenity.WHITEBOARD, Amenity.WIFI),
-                NoiseLevel.QUIET, "Markers, including \"blue\"");
-        StudySpace room = spaces.createSpace("Quiet", "Block A", 4, SpaceType.HUDDLE_SPACE, quiet);
-        StudySpace other = spaces.createSpace("Other", "Block B", 6, SpaceType.CLASSROOM,
-                new SpaceFeatures(Set.of(Amenity.PROJECTOR, Amenity.WIFI), NoiseLevel.MODERATE, ""));
-        spaces.addSlot(room, DayOfWeek.MONDAY, NINE, NOON);
-        spaces.addSlot(other, DayOfWeek.MONDAY, NINE, NOON);
-        assertEquals(2, spaces.findAvailable(MONDAY, TEN, ELEVEN, 2).size());
-        assertEquals(List.of(room), spaces.findAvailable(MONDAY, TEN, ELEVEN, 2,
-                Set.of(Amenity.WHITEBOARD, Amenity.WIFI), NoiseLevel.QUIET));
-        assertTrue(spaces.findAvailable(MONDAY, TEN, ELEVEN, 2,
-                Set.of(Amenity.WHITEBOARD, Amenity.PROJECTOR), null).isEmpty());
-        assertTrue(spaces.findAvailable(MONDAY, TEN, ELEVEN, 5,
-                Set.of(Amenity.WHITEBOARD), null).isEmpty());
-        assertTrue(spaces.findAvailable(MONDAY, TEN, ELEVEN, 2,
-                Set.of(Amenity.WHITEBOARD), NoiseLevel.MODERATE).isEmpty());
-        assertEquals(quiet, reopenedStore().getData().getSpaces().get(0).getFeatures());
-        spaces.updateSpace(room, room.getName(), room.getLocation(), room.getCapacity(), room.getType(),
-                new SpaceFeatures(Set.of(Amenity.WHITEBOARD), NoiseLevel.QUIET, "New note"));
-        assertEquals("New note", reopenedStore().getData().getSpaces().get(0).getFeatures().conditionNote());
-        assertTrue(spaces.findAvailable(MONDAY, TEN, ELEVEN, 2,
-                Set.of(Amenity.WHITEBOARD, Amenity.WIFI), null).isEmpty());
-        manager.getData().addReservation(reservation("RS-0001", room.getId(), MONDAY,
-                TEN, ELEVEN, ReservationStatus.ACTIVE));
-        assertTrue(spaces.findAvailable(MONDAY, TEN, ELEVEN, 2,
-                Set.of(Amenity.WHITEBOARD), null).isEmpty());
-        spaces.setActive(other, false);
-        assertTrue(spaces.findAvailable(MONDAY, TEN, ELEVEN, 2,
-                Set.of(Amenity.PROJECTOR), null).isEmpty());
-    }
-
-    @Test
-    void legacyRoomCsvLoadsAndMigratesWithoutLosingOpeningWindows() throws IOException {
-        DataPaths paths = new DataPaths(ROOT);
-        Files.writeString(paths.spacesFile(),
-                "id,name,location,capacity,type,active\nSP-001,Legacy,Block A,4,CLASSROOM,true\n");
-        manager.loadAll();
-        StudySpace legacy = manager.getData().getSpaces().get(0);
-        assertEquals(SpaceFeatures.UNSPECIFIED, legacy.getFeatures());
-        spaces.addSlot(legacy, DayOfWeek.MONDAY, NINE, NOON);
-        assertEquals(List.of(legacy), spaces.findAvailable(MONDAY, TEN, ELEVEN, 2));
-        assertTrue(spaces.findAvailable(MONDAY, TEN, ELEVEN, 2,
-                Set.of(Amenity.WHITEBOARD), null).isEmpty());
-        spaces.updateSpace(legacy, "Legacy", "Block A", 4, SpaceType.CLASSROOM,
-                new SpaceFeatures(Set.of(Amenity.WHITEBOARD), NoiseLevel.QUIET, "Clean"));
-        StudySpace reloaded = reopenedStore().getData().getSpaces().get(0);
-        assertEquals("SP-001", reloaded.getId());
-        assertEquals(1, reloaded.getSlots().size());
-        assertEquals(Set.of(Amenity.WHITEBOARD), reloaded.getFeatures().amenities());
     }
 
     // ------------------------------------------------------------------ helpers

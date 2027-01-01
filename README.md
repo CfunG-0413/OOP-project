@@ -1,17 +1,17 @@
 # Student Peer Tutoring and Study Collaboration System
 
-Desktop application for SIT, Group 5, Section B.
+Desktop application for SIT, Group 6, Section B.  
+Java 25 · JavaFX (FXML + CSS) · Maven · CSV persistence.
 
 ## Features
 
-- User registration and login.
+- User registration and login with PBKDF2 password hashing
 - Student and peer mentor profiles with subject selection
 - Availability slots with overlap checks
 - Tutoring requests: find a match, send, accept, reject or cancel
 - Study space reservations with double-booking checks
 - Study space management and bulk weekday slot creation
-- Admin-maintained room amenities (whiteboard, projector, outlets, Wi-Fi), noise level and condition notes
-- Optional reservation filters requiring all chosen amenities and the selected noise level
+- Study materials listed for every space so students see what a room offers
 - Role dashboards for student, peer mentor and administrator
 - Switch account button on every screen
 - CSV-based persistence with atomic writes
@@ -20,6 +20,7 @@ Desktop application for SIT, Group 5, Section B.
 ## Requirements
 
 - JDK 25
+- No global Maven install is required; the wrapper is committed
 
 ## Build and run
 
@@ -50,6 +51,16 @@ src/main/resources/
 data/                      runtime CSV files, created on first run
 ```
 
+## Group package ownership
+
+| Member | Package or project area | Responsibility |
+| --- | --- | --- |
+| Ofijan | `edu.sit.tutoring.data` | Application data, data paths, seed data and persistence manager |
+| Sifen | `edu.sit.tutoring.ui` | JavaFX navigation, controllers, reusable components and theme |
+| Samuel | `edu.sit.tutoring.util` | Shared validation, password, parsing and utility classes |
+| Yossef | `src/main/resources` (FXML and CSS) | UI layouts and stylesheet resources |
+| Minase | `edu.sit.tutoring.model`, `edu.sit.tutoring.service`, and application entry points | Domain models, business services, `Launcher.java` and `MainApp.java` |
+
 ## Testing
 
 ```bash
@@ -70,4 +81,4 @@ The app also adds the administrator `chen` when the data has no administrator ac
 
 ## Data storage
 
-Runtime CSV files are created in `data/` on first run. Existing space records load with unspecified facilities and keep their availability and reservations. Administrators can confirm room details in the Spaces tab; the extended CSV format is saved automatically. No local data reset is required.
+Runtime CSV files are created in `data/` on first run. They are excluded from version control.
