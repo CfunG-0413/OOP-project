@@ -13,6 +13,9 @@ import edu.sit.tutoring.data.DataManager;
 import edu.sit.tutoring.model.AvailabilitySlot;
 import edu.sit.tutoring.model.Reservation;
 import edu.sit.tutoring.model.StudySpace;
+import edu.sit.tutoring.model.SpaceFeatures;
+import edu.sit.tutoring.model.SpaceFeatures.Amenity;
+import edu.sit.tutoring.model.SpaceFeatures.NoiseLevel;
 import edu.sit.tutoring.model.enums.SpaceType;
 import edu.sit.tutoring.util.InputValidator;
 
@@ -38,6 +41,11 @@ public final class StudySpaceService {
     }
 
     public StudySpace createSpace(String name, String location, int capacity, SpaceType type) {
+        return createSpace(name, location, capacity, type, SpaceFeatures.UNSPECIFIED);
+    }
+
+    public StudySpace createSpace(String name, String location, int capacity, SpaceType type,
+                                  SpaceFeatures features) {
         StudySpace space = new StudySpace(
                 manager.nextId(DataManager.ID_SPACE),
                 InputValidator.requireText(name, "Enter the space name."),
@@ -45,7 +53,7 @@ public final class StudySpaceService {
                 requireCapacity(capacity),
                 Objects.requireNonNull(type, "type"),
                 true,
-                null);
+                null, features);
 
         manager.getData().addSpace(space);
         manager.saveSpaces();
@@ -55,11 +63,19 @@ public final class StudySpaceService {
     public StudySpace updateSpace(StudySpace space, String name, String location,
                                   int capacity, SpaceType type) {
         StudySpace stored = requireStored(space);
+        return updateSpace(stored, name, location, capacity, type, stored.getFeatures());
+    }
+
+    public StudySpace updateSpace(StudySpace space, String name, String location,
+                                  int capacity, SpaceType type, SpaceFeatures features) {
+        StudySpace stored = requireStored(space);
+        Objects.requireNonNull(features, "features");
         stored.updateDetails(
                 InputValidator.requireText(name, "Enter the space name."),
                 InputValidator.requireText(location, "Enter where the space is."),
                 requireCapacity(capacity),
                 Objects.requireNonNull(type, "type"));
+        stored.setFeatures(features);
         manager.saveSpaces();
         return stored;
     }
@@ -129,6 +145,13 @@ public final class StudySpaceService {
     /** Free spaces for this window, smallest first. */
     public List<StudySpace> findAvailable(LocalDate date, LocalTime start, LocalTime end,
                                           int minCapacity) {
+        return findAvailable(date, start, end, minCapacity, Set.of(), null);
+    }
+
+    /** Matches all required amenities and the optional noise level, preserving booking rules. */
+    public List<StudySpace> findAvailable(LocalDate date, LocalTime start, LocalTime end,
+                                          int minCapacity, Set<Amenity> required, NoiseLevel noise) {
+        Objects.requireNonNull(required, "required");
         Objects.requireNonNull(date, "date");
         requireUsableWindow(start, end);
 
@@ -138,7 +161,7 @@ public final class StudySpaceService {
             if (!space.isActive() || space.getCapacity() < seats) {
                 continue;
             }
-            if (!space.hasSlotCovering(date, start, end)) {
+            if (!space.getFeatures().matches(required, noise) || !space.hasSlotCovering(date, start, end)) {
                 continue;
             }
             if (!isBooked(space, date, start, end)) {

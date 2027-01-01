@@ -1,6 +1,6 @@
 # Student Peer Tutoring and Study Collaboration System
 
-Desktop application for SIT, Group 5, Section B.  
+Desktop application for SIT, Group 5, Section B.
 
 ## Features
 
@@ -10,6 +10,8 @@ Desktop application for SIT, Group 5, Section B.
 - Tutoring requests: find a match, send, accept, reject or cancel
 - Study space reservations with double-booking checks
 - Study space management and bulk weekday slot creation
+- Admin-maintained room amenities (whiteboard, projector, outlets, Wi-Fi), noise level and condition notes
+- Optional reservation filters requiring all chosen amenities and the selected noise level
 - Role dashboards for student, peer mentor and administrator
 - Switch account button on every screen
 - CSV-based persistence with atomic writes
@@ -68,4 +70,4 @@ The app also adds the administrator `chen` when the data has no administrator ac
 
 ## Data storage
 
-Runtime CSV files are created in `data/` on first run. 
+Runtime CSV files are created in `data/` on first run. Existing space records load with unspecified facilities and keep their availability and reservations. Administrators can confirm room details in the Spaces tab; the extended CSV format is saved automatically. No local data reset is required.

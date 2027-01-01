@@ -18,16 +18,24 @@ public final class StudySpace {
     private int capacity;
     private SpaceType type;
     private boolean active;
+    private SpaceFeatures features;
     private final List<AvailabilitySlot> slots = new ArrayList<>();
 
     public StudySpace(String id, String name, String location, int capacity,
                       SpaceType type, boolean active, List<AvailabilitySlot> slots) {
+        this(id, name, location, capacity, type, active, slots, SpaceFeatures.UNSPECIFIED);
+    }
+
+    public StudySpace(String id, String name, String location, int capacity,
+                      SpaceType type, boolean active, List<AvailabilitySlot> slots,
+                      SpaceFeatures features) {
         this.id = ModelChecks.requireText(id, "id");
         this.name = ModelChecks.requireText(name, "name");
         this.location = ModelChecks.requireText(location, "location");
         this.capacity = ModelChecks.requirePositive(capacity, "capacity");
         this.type = Objects.requireNonNull(type, "type");
         this.active = active;
+        this.features = Objects.requireNonNull(features, "features");
         if (slots != null) {
             for (AvailabilitySlot slot : slots) {
                 this.slots.add(Objects.requireNonNull(slot, "slots entry"));
@@ -57,6 +65,12 @@ public final class StudySpace {
 
     public boolean isActive() {
         return active;
+    }
+
+    public SpaceFeatures getFeatures() { return features; }
+
+    public void setFeatures(SpaceFeatures features) {
+        this.features = Objects.requireNonNull(features, "features");
     }
 
     public void updateDetails(String newName, String newLocation, int newCapacity, SpaceType newType) {

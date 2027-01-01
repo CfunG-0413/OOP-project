@@ -14,10 +14,12 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import edu.sit.tutoring.model.Administrator;
 import edu.sit.tutoring.model.AvailabilitySlot;
@@ -25,6 +27,9 @@ import edu.sit.tutoring.model.PeerMentor;
 import edu.sit.tutoring.model.Reservation;
 import edu.sit.tutoring.model.Student;
 import edu.sit.tutoring.model.StudySpace;
+import edu.sit.tutoring.model.SpaceFeatures;
+import edu.sit.tutoring.model.SpaceFeatures.Amenity;
+import edu.sit.tutoring.model.SpaceFeatures.NoiseLevel;
 import edu.sit.tutoring.model.Subject;
 import edu.sit.tutoring.model.TutoringRequest;
 import edu.sit.tutoring.model.User;
@@ -48,8 +53,10 @@ public final class DataManager {
             "program", "yearOfStudy", "staffTitle", "teachSubjects", "learnSubjects",
             "mentorSubjects", "createdAt");
     private static final List<String> SUBJECT_COLUMNS = Arrays.asList("code", "name");
-    private static final List<String> SPACE_COLUMNS = Arrays.asList(
+    private static final List<String> LEGACY_SPACE_COLUMNS = Arrays.asList(
             "id", "name", "location", "capacity", "type", "active");
+    private static final List<String> SPACE_COLUMNS = Arrays.asList(
+            "id", "name", "location", "capacity", "type", "active", "amenities", "noiseLevel", "conditionNote");
     private static final List<String> SLOT_COLUMNS = Arrays.asList(
             "slotId", "ownerType", "ownerId", "dayOfWeek", "startTime", "endTime");
     private static final List<String> REQUEST_COLUMNS = Arrays.asList(
@@ -163,7 +170,10 @@ public final class DataManager {
                     space.getLocation(),
                     Integer.toString(space.getCapacity()),
                     space.getType().name(),
-                    Boolean.toString(space.isActive()))));
+                    Boolean.toString(space.isActive()),
+                    space.getFeatures().amenities().stream().map(Amenity::name).collect(Collectors.joining("|")),
+                    space.getFeatures().noiseLevel().name(),
+                    space.getFeatures().conditionNote())));
         }
         write(paths.spacesFile(), SPACE_COLUMNS, rows);
     }
@@ -352,7 +362,7 @@ public final class DataManager {
     }
 
     private int loadSpaces() {
-        CsvFile file = read(paths.spacesFile(), SPACE_COLUMNS);
+        CsvFile file = read(paths.spacesFile(), LEGACY_SPACE_COLUMNS);
         int skipped = file.skipped;
         for (Map<String, String> row : file.rows) {
             try {
@@ -363,12 +373,23 @@ public final class DataManager {
                         Integer.parseInt(text(row, "capacity")),
                         SpaceType.valueOf(text(row, "type").trim().toUpperCase()),
                         parseActive(text(row, "active")),
-                        null));
+                        null, spaceFeatures(row)));
             } catch (RuntimeException broken) {
                 skipped++;
             }
         }
         return skipped;
+    }
+
+    private static SpaceFeatures spaceFeatures(Map<String, String> row) {
+        EnumSet<Amenity> amenities = EnumSet.noneOf(Amenity.class);
+        for (String value : splitSet(text(row, "amenities"))) {
+            amenities.add(Amenity.valueOf(value));
+        }
+        String noise = text(row, "noiseLevel").strip();
+        return new SpaceFeatures(amenities,
+                noise.isEmpty() ? NoiseLevel.UNKNOWN : NoiseLevel.valueOf(noise),
+                text(row, "conditionNote"));
     }
 
     private int loadAvailability() {

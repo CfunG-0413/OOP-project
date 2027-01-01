@@ -3,10 +3,14 @@ package edu.sit.tutoring.ui.controller;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.EnumSet;
 
 import edu.sit.tutoring.model.AvailabilitySlot;
 import edu.sit.tutoring.model.Reservation;
 import edu.sit.tutoring.model.StudySpace;
+import edu.sit.tutoring.model.SpaceFeatures;
+import edu.sit.tutoring.model.SpaceFeatures.Amenity;
+import edu.sit.tutoring.model.SpaceFeatures.NoiseLevel;
 import edu.sit.tutoring.model.Subject;
 import edu.sit.tutoring.model.User;
 import edu.sit.tutoring.model.enums.SpaceType;
@@ -24,6 +28,7 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -58,6 +63,15 @@ public final class AdminDashboardController {
     @FXML private TableColumn<StudySpace, String> spaceLocationColumn;
     @FXML private TableColumn<StudySpace, Number> spaceCapacityColumn;
     @FXML private TableColumn<StudySpace, String> spaceTypeColumn;
+    @FXML private TableColumn<StudySpace, String> amenitiesColumn;
+    @FXML private TableColumn<StudySpace, String> noiseColumn;
+    @FXML private TableColumn<StudySpace, String> conditionColumn;
+    @FXML private CheckBox whiteboardBox;
+    @FXML private CheckBox projectorBox;
+    @FXML private CheckBox outletsBox;
+    @FXML private CheckBox wifiBox;
+    @FXML private ComboBox<NoiseLevel> noiseBox;
+    @FXML private TextField conditionField;
     @FXML private TableColumn<StudySpace, String> spaceActiveColumn;
 
     @FXML private TextField spaceNameField;
@@ -110,6 +124,8 @@ public final class AdminDashboardController {
 
         spaceTypeBox.getItems().setAll(SpaceType.values());
 
+        noiseBox.getItems().setAll(NoiseLevel.values());
+        noiseBox.setValue(NoiseLevel.UNKNOWN);
         bindSpaceColumns();
         bindUserColumns();
         bindSubjectColumns();
@@ -161,7 +177,7 @@ public final class AdminDashboardController {
                         spaceNameField.getText(),
                         spaceLocationField.getText(),
                         InputValidator.requireNumber(spaceCapacityField.getText()),
-                        requireSpaceType()),
+                        requireSpaceType(), readFeatures()),
                 this::refreshSpaces,
                 "Space registered.");
     }
@@ -177,7 +193,7 @@ public final class AdminDashboardController {
                         spaceNameField.getText(),
                         spaceLocationField.getText(),
                         InputValidator.requireNumber(spaceCapacityField.getText()),
-                        requireSpaceType()),
+                        requireSpaceType(), readFeatures()),
                 this::refreshSpaces,
                 "Space updated.");
     }
@@ -300,6 +316,9 @@ public final class AdminDashboardController {
     }
 
     private void bindSpaceColumns() {
+        amenitiesColumn.setCellValueFactory(cell -> text(cell.getValue().getFeatures().amenitiesText()));
+        noiseColumn.setCellValueFactory(cell -> text(cell.getValue().getFeatures().noiseLevel().toString()));
+        conditionColumn.setCellValueFactory(cell -> text(cell.getValue().getFeatures().conditionText()));
         spaceNameColumn.setCellValueFactory(cell -> text(cell.getValue().getName()));
         spaceLocationColumn.setCellValueFactory(cell -> text(cell.getValue().getLocation()));
         spaceCapacityColumn.setCellValueFactory(
@@ -420,6 +439,39 @@ public final class AdminDashboardController {
         spaceLocationField.setText(space.getLocation());
         spaceCapacityField.setText(Integer.toString(space.getCapacity()));
         spaceTypeBox.setValue(space.getType());
+        SpaceFeatures features = space.getFeatures();
+        whiteboardBox.setSelected(features.amenities().contains(Amenity.WHITEBOARD));
+        projectorBox.setSelected(features.amenities().contains(Amenity.PROJECTOR));
+        outletsBox.setSelected(features.amenities().contains(Amenity.POWER_OUTLETS));
+        wifiBox.setSelected(features.amenities().contains(Amenity.WIFI));
+        noiseBox.setValue(features.noiseLevel());
+        conditionField.setText(features.conditionNote());
+    }
+
+    private SpaceFeatures readFeatures() {
+        EnumSet<Amenity> amenities = EnumSet.noneOf(Amenity.class);
+        if (whiteboardBox.isSelected()) amenities.add(Amenity.WHITEBOARD);
+        if (projectorBox.isSelected()) amenities.add(Amenity.PROJECTOR);
+        if (outletsBox.isSelected()) amenities.add(Amenity.POWER_OUTLETS);
+        if (wifiBox.isSelected()) amenities.add(Amenity.WIFI);
+        return new SpaceFeatures(amenities,
+                noiseBox.getValue() == null ? NoiseLevel.UNKNOWN : noiseBox.getValue(),
+                conditionField.getText());
+    }
+
+    @FXML
+    private void onNewSpace() {
+        spacesTable.getSelectionModel().clearSelection();
+        spaceNameField.clear();
+        spaceLocationField.clear();
+        spaceCapacityField.clear();
+        spaceTypeBox.getSelectionModel().clearSelection();
+        whiteboardBox.setSelected(false);
+        projectorBox.setSelected(false);
+        outletsBox.setSelected(false);
+        wifiBox.setSelected(false);
+        noiseBox.setValue(NoiseLevel.UNKNOWN);
+        conditionField.clear();
     }
 
     private void changeSpaceActive(boolean active, String successMessage) {

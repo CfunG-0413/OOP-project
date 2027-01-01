@@ -6,6 +6,8 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
@@ -52,6 +54,9 @@
                                 <TableColumn fx:id="spaceCapacityColumn" text="Seats" prefWidth="60.0"/>
                                 <TableColumn fx:id="spaceTypeColumn" text="Type" prefWidth="120.0"/>
                                 <TableColumn fx:id="spaceActiveColumn" text="Status" prefWidth="80.0"/>
+                                <TableColumn fx:id="amenitiesColumn" text="Amenities" prefWidth="180.0"/>
+                                <TableColumn fx:id="noiseColumn" text="Noise" prefWidth="100.0"/>
+                                <TableColumn fx:id="conditionColumn" text="Condition" prefWidth="160.0"/>
                             </columns>
                         </TableView>
                         <HBox spacing="8.0">
@@ -64,25 +69,39 @@
                         </HBox>
                     </VBox>
 
-                    <VBox styleClass="panel" spacing="6.0" minWidth="280.0" maxWidth="320.0">
-                        <Label styleClass="section-title" text="Space details"/>
-                        <Label styleClass="field-label" text="Name"/>
-                        <TextField fx:id="spaceNameField" promptText="e.g. Huddle 2"/>
-                        <Label styleClass="field-label" text="Location"/>
-                        <TextField fx:id="spaceLocationField" promptText="e.g. Block A, level 3"/>
-                        <Label styleClass="field-label" text="Seats"/>
-                        <TextField fx:id="spaceCapacityField" promptText="e.g. 4"/>
-                        <Label styleClass="field-label" text="Type"/>
-                        <ComboBox fx:id="spaceTypeBox" maxWidth="Infinity"/>
-                        <Button styleClass="button-primary" text="Register space" maxWidth="Infinity"
-                                onAction="#onRegisterSpace">
-                            <VBox.margin>
-                                <Insets top="8.0"/>
-                            </VBox.margin>
-                        </Button>
-                        <Button styleClass="button-secondary" text="Save changes" maxWidth="Infinity"
-                                onAction="#onSaveSpace"/>
-                    </VBox>
+                    <ScrollPane fitToWidth="true" prefWidth="320.0" minWidth="280.0" maxWidth="340.0">
+                        <VBox styleClass="panel" spacing="6.0">
+                            <Label styleClass="section-title" text="Space details"/>
+                            <Button styleClass="button-secondary" text="New space" onAction="#onNewSpace"/>
+                            <Label styleClass="field-label" text="Name"/>
+                            <TextField fx:id="spaceNameField" promptText="e.g. Huddle 2"/>
+                            <Label styleClass="field-label" text="Location"/>
+                            <TextField fx:id="spaceLocationField" promptText="e.g. Block A, level 3"/>
+                            <Label styleClass="field-label" text="Seats"/>
+                            <TextField fx:id="spaceCapacityField" promptText="e.g. 4"/>
+                            <Label styleClass="field-label" text="Type"/>
+                            <ComboBox fx:id="spaceTypeBox" maxWidth="Infinity"/>
+                            <Label styleClass="field-label" text="Confirmed amenities"/>
+                            <FlowPane hgap="12.0" vgap="6.0">
+                                <CheckBox fx:id="whiteboardBox" text="Whiteboard"/>
+                                <CheckBox fx:id="projectorBox" text="Projector"/>
+                                <CheckBox fx:id="outletsBox" text="Power outlets"/>
+                                <CheckBox fx:id="wifiBox" text="Wi-Fi"/>
+                            </FlowPane>
+                            <Label styleClass="field-label" text="Noise level"/>
+                            <ComboBox fx:id="noiseBox" maxWidth="Infinity"/>
+                            <Label styleClass="field-label" text="Condition / maintenance note"/>
+                            <TextField fx:id="conditionField" promptText="e.g. Marker needed"/>
+                            <Button styleClass="button-primary" text="Register space" maxWidth="Infinity"
+                                    onAction="#onRegisterSpace">
+                                <VBox.margin>
+                                    <Insets top="8.0"/>
+                                </VBox.margin>
+                            </Button>
+                            <Button styleClass="button-secondary" text="Save changes" maxWidth="Infinity"
+                                    onAction="#onSaveSpace"/>
+                        </VBox>
+                    </ScrollPane>
                 </HBox>
             </Tab>
 
